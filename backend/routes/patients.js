@@ -1,0 +1,34 @@
+const express = require('express');
+const router = express.Router();
+const { PrismaClient } = require('@prisma/client');
+const prisma = new PrismaClient();
+
+// ثبت بیمار جدید
+router.post('/', async (req, res) => {
+  try {
+    const { name, phone, nationalId, birthDate } = req.body;
+    const patient = await prisma.patient.create({
+      data: {
+        name,
+        phone,
+        nationalId,
+        birthDate: new Date(birthDate),
+      },
+    });
+    res.status(201).json(patient);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// لیست بیماران
+router.get('/', async (req, res) => {
+  try {
+    const patients = await prisma.patient.findMany();
+    res.json(patients);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+module.exports = router;

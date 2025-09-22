@@ -1,19 +1,27 @@
-import express from 'express';
-import dotenv from 'dotenv';
-import { PrismaClient } from '@prisma/client';
-
+const express = require('express');
+const dotenv = require('dotenv');
 
 dotenv.config();
 
 const app = express();
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 4000;
 
-const prisma = PrismaClient();
-
-// Middleware
 app.use(express.json());
 
-// Prisma Connection test
+// روت‌ها
+const userRoutes = require('./routes/users');
+app.use('/users', userRoutes);
+
+const patientRoutes = require('./routes/patients');
+app.use('/patients', patientRoutes);
+
+app.get('/', (req, res) => {
+  res.json({ message: 'Welcome to Clinic MVP API!' });
+});
+
+// تست اتصال دیتابیس
+const { PrismaClient } = require('@prisma/client');
+const prisma = new PrismaClient();
 async function testDb() {
   try {
     await prisma.$connect();
@@ -24,12 +32,6 @@ async function testDb() {
 }
 testDb();
 
-
-// Route test
-app.get('/', (req, res) => {
-    res.json({ message: "Welcome to Clinic MVP API" });
-});
-
 app.listen(port, () => {
-    console.log(`Server running on http://localhost:${port}`);
+  console.log(`Server running on http://localhost:${port}`);
 });
