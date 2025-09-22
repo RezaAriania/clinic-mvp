@@ -1,19 +1,21 @@
 const express = require('express');
 const dotenv = require('dotenv');
+const authMiddleware = require('./middleware/auth');
 
 dotenv.config();
 
 const app = express();
-const port = process.env.PORT || 4000;
+const port = process.env.PORT || 3000;
 
 app.use(express.json());
 
 // روت‌ها
 const userRoutes = require('./routes/users');
-app.use('/users', userRoutes);
-
 const patientRoutes = require('./routes/patients');
-app.use('/patients', patientRoutes);
+const authRoutes = require('./routes/auth');
+app.use('/auth', authRoutes);
+app.use('/users', authMiddleware, userRoutes);
+app.use('/patients', authMiddleware, patientRoutes);
 
 app.get('/', (req, res) => {
   res.json({ message: 'Welcome to Clinic MVP API!' });
