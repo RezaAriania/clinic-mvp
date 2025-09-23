@@ -1,10 +1,9 @@
-// backend/routes/patients.js
 const express = require('express');
 const router = express.Router();
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 
-// ثبت بیمار جدید
+// ایجاد بیمار جدید
 router.post('/', async (req, res) => {
   try {
     const { name, phone, nationalId, birthDate } = req.body;
@@ -17,7 +16,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-// لیست بیماران
+// دریافت لیست بیماران
 router.get('/', async (req, res) => {
   try {
     const patients = await prisma.patient.findMany();
@@ -27,7 +26,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-// به روز رسانی بیمار
+// به روز رسانی اطلاعات بیمار
 router.put('/:id', async (req, res) => {
   try {
     const { id } = req.params;
@@ -38,7 +37,11 @@ router.put('/:id', async (req, res) => {
     });
     res.json(patient);
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    if (error.code === 'P2025') { // خطای Prisma برای رکورد ناموجود
+      res.status(404).json({ error: 'Patient not found' });
+    } else {
+      res.status(400).json({ error: error.message });
+    }
   }
 });
 
@@ -49,7 +52,11 @@ router.delete('/:id', async (req, res) => {
     await prisma.patient.delete({ where: { id: parseInt(id) } });
     res.status(204).send();
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    if (error.code === 'P2025') {
+      res.status(404).json({ error: 'Patient not found' });
+    } else {
+      res.status(400).json({ error: error.message });
+    }
   }
 });
 
