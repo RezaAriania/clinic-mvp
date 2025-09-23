@@ -1,3 +1,4 @@
+// backend/routes/patients.js
 const express = require('express');
 const router = express.Router();
 const { PrismaClient } = require('@prisma/client');
@@ -8,12 +9,7 @@ router.post('/', async (req, res) => {
   try {
     const { name, phone, nationalId, birthDate } = req.body;
     const patient = await prisma.patient.create({
-      data: {
-        name,
-        phone,
-        nationalId,
-        birthDate: new Date(birthDate),
-      },
+      data: { name, phone, nationalId, birthDate: new Date(birthDate) },
     });
     res.status(201).json(patient);
   } catch (error) {
@@ -28,6 +24,32 @@ router.get('/', async (req, res) => {
     res.json(patients);
   } catch (error) {
     res.status(500).json({ error: error.message });
+  }
+});
+
+// به روز رسانی بیمار
+router.put('/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, phone, nationalId, birthDate } = req.body;
+    const patient = await prisma.patient.update({
+      where: { id: parseInt(id) },
+      data: { name, phone, nationalId, birthDate: new Date(birthDate) },
+    });
+    res.json(patient);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// پاک کردن بیمار
+router.delete('/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    await prisma.patient.delete({ where: { id: parseInt(id) } });
+    res.status(204).send();
+  } catch (error) {
+    res.status(400).json({ error: error.message });
   }
 });
 

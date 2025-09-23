@@ -13,9 +13,11 @@ app.use(express.json());
 const userRoutes = require('./routes/users');
 const patientRoutes = require('./routes/patients');
 const authRoutes = require('./routes/auth');
+const appointmentRoutes = require('./routes/appointments');
 app.use('/auth', authRoutes);
 app.use('/users', authMiddleware, userRoutes);
 app.use('/patients', authMiddleware, patientRoutes);
+app.use('/appointments', authMiddleware, appointmentRoutes);
 
 app.get('/', (req, res) => {
   res.json({ message: 'Welcome to Clinic MVP API!' });
