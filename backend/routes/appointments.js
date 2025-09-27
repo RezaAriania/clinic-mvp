@@ -32,4 +32,45 @@ router.get('/', async (req, res) => {
   }
 });
 
+// بروزرسانی نوبت
+router.put('/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { date, status } = req.body;
+    const appointment = await prisma.appointment.update({
+      where: { id: parseInt(id) },
+      data: { date: date ? new Date(date) : undefined, status },
+    });
+    res.json(appointment);
+  } catch (error) {
+    if (error.code === 'P2025') {
+      res.status(404).json({ error: 'Appointment not found' });
+    } else {
+      res.status(400).json({ error: error.message });
+    }
+  }
+});
+
+// دریافت نوبت های امروز
+router.get('/today', async (req, res) => {
+  try {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+    const appointments = await prisma.appointment.findMany({
+      where: {
+        date: {
+          gte: today,
+          lt: tomorrow,
+        },
+      },
+      include: { patient: true },
+    });
+    res.json(appointments);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 module.exports = router;

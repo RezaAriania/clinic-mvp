@@ -60,4 +60,25 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
+// جستجوی بیمار
+router.get('/search', async (req, res) => {
+  try {
+    const { query } = req.query; // پارامتر جستجو (نام یا کد ملی)
+    if (!query) {
+      return res.status(400).json({ error: 'Query parameter is required' });
+    }
+    const patients = await prisma.patient.findMany({
+      where: {
+        OR: [
+          { name: { contains: query, mode: 'insensitive' } },
+          { nationalId: { contains: query } },
+        ],
+      },
+    });
+    res.json(patients);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 module.exports = router;
