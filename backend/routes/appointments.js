@@ -7,6 +7,16 @@ const prisma = new PrismaClient();
 router.post('/', async (req, res) => {
   try {
     const { patientId, date, status } = req.body;
+    if (!patientId || !date) {
+      return res.status(400).json({ error: 'patientId and date are required' });
+    }
+    if (status && !['active', 'cancelled', 'done'].includes(status)) {
+      return res.status(400).json({ error: 'Status must be active, cancelled, or done' });
+    }
+    const patient = await prisma.patient.findUnique({ where: { id: parseInt(patientId) } });
+    if (!patient) {
+      return res.status(404).json({ error: 'Patient not found' });
+    }
     const appointment = await prisma.appointment.create({
       data: {
         patientId: parseInt(patientId),
