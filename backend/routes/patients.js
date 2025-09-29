@@ -81,4 +81,21 @@ router.get('/search', async (req, res) => {
   }
 });
 
+// نشان دادن همه نوبت های یک بیمار
+router.get('/:id/appointments', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const patient = await prisma.patient.findUnique({
+      where: { id: parseInt(id) },
+      include: { appointments: true },
+    });
+    if (!patient) {
+      return res.status(404).json({ error: 'Patient not found' });
+    }
+    res.json(patient.appointments);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 module.exports = router;

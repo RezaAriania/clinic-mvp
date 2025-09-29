@@ -1,9 +1,9 @@
+// routes/payments.js
 const express = require('express');
 const router = express.Router();
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 
-// پرداخت هزینه
 router.post('/', async (req, res) => {
   try {
     const { appointmentId, amount, status } = req.body;
@@ -13,7 +13,6 @@ router.post('/', async (req, res) => {
     if (status && !['paid', 'pending'].includes(status)) {
       return res.status(400).json({ error: 'Status must be paid or pending' });
     }
-    // بررسی بودن نوبت
     const appointment = await prisma.appointment.findUnique({ where: { id: parseInt(appointmentId) } });
     if (!appointment) {
       return res.status(404).json({ error: 'Appointment not found' });
@@ -39,6 +38,20 @@ router.get('/', async (req, res) => {
     res.json(payments);
   } catch (error) {
     res.status(500).json({ error: error.message });
+  }
+});
+
+router.delete('/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    await prisma.payment.delete({ where: { id: parseInt(id) } });
+    res.status(204).send();
+  } catch (error) {
+    if (error.code === 'P2025') {
+      res.status(404).json({ error: 'Payment not found' });
+    } else {
+      res.status(400).json({ error: error.message });
+    }
   }
 });
 

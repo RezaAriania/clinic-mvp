@@ -83,4 +83,19 @@ router.get('/today', async (req, res) => {
   }
 });
 
+// حذف نوبت
+router.delete('/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    await prisma.appointment.delete({ where: { id: parseInt(id) } });
+    res.status(204).send();
+  } catch (error) {
+    if (error.code === 'P2025') {
+      res.status(404).json({ error: 'Appointment not found' });
+    } else {
+      res.status(400).json({ error: error.message });
+    }
+  }
+});
+
 module.exports = router;

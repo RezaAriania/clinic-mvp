@@ -11,7 +11,11 @@ model User {
   id        Int      @id @default(autoincrement())
   username  String   @unique
   password  String
-  role      String   // 'admin' or 'secretary'
+  role      String   // 'admin' or 'Clinic MVP - Patients
+آرش کمانگیر بزرگ - 1234567890
+آتا آروش - 0123456789
+رستم دستان - 888888888
+'
 }
 
 model Patient {
@@ -29,7 +33,7 @@ model Appointment {
   patient   Patient  @relation(fields: [patientId], references: [id])
   date      DateTime
   status    String   // 'active', 'cancelled', 'done'
-  payments  Payment[]
+  payments  Payment[] @relation(onDelete: Cascade) // اضافه کردن Cascade
 }
 
 model Payment {
